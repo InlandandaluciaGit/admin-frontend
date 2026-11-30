@@ -1,13 +1,12 @@
 import { getApiOrigin } from "@/config/env";
 
-export const dynamic = "force-dynamic";
-export const runtime = "nodejs";
-
 /**
  * Runtime proxy: /api/admin/* → ${API_ORIGIN}/api/admin/*
  *
  * Reads API_URL / ADMIN_API_URL / NEXT_PUBLIC_API_URL on every request so
  * Railway/Vercel env changes apply without rebuilding next.config rewrites.
+ *
+ * Note: do not export `dynamic` / `runtime` — incompatible with cacheComponents.
  */
 async function proxy(request: Request, context: { params: Promise<{ path: string[] }> }) {
   const { path } = await context.params;

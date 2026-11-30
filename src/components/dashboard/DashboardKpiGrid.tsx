@@ -1,14 +1,15 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { InfoTip } from "@/components/dashboard/InfoTip";
 import { GlobalLoader } from "@/components/ui/GlobalLoader";
 import { cn } from "@/lib/cn";
-import type { Kpi, OverviewData, ResolvedRange, SeriesPoint } from "@/types/analytics";
+import type { Kpi, MetricDefinition, OverviewData, ResolvedRange, SeriesPoint } from "@/types/analytics";
 
 const intFmt = new Intl.NumberFormat("en-GB");
 const pctFmt = new Intl.NumberFormat("en-GB", { style: "percent", maximumFractionDigits: 1, signDisplay: "exceptZero" });
 
-export type CardTheme = "purple" | "blue" | "green";
+export type CardTheme = "purple" | "blue" | "green" | "amber";
 
 interface ThemeConfig {
   card: string;
@@ -67,6 +68,20 @@ const THEMES: Record<CardTheme, ThemeConfig> = {
     sparkStroke: "rgba(255,255,255,0.9)",
     sparkFillTop: "rgba(255,255,255,0.45)",
     sparkFillBottom: "rgba(255,255,255,0.04)",
+  },
+  amber: {
+    card: "bg-gradient-to-br from-[#fde0c2] via-[#fee9d5] to-[#fff3e7] text-[#1e2028] shadow-[0_8px_24px_-6px_rgba(245,112,47,0.2)]",
+    iconBox: "bg-gradient-to-br from-[#f88a3a] to-[#f26422] text-white shadow-sm",
+    title: "text-[#3a3532]",
+    value: "text-[#191c24]",
+    deltaBg: "bg-white/75 text-[#1e2028]",
+    deltaPos: "text-[#15623a]",
+    deltaNeg: "text-[#a51d24]",
+    deltaNeutral: "text-[#57524f]",
+    muted: "text-[#5f564f]",
+    sparkStroke: "#f26422",
+    sparkFillTop: "rgba(242,100,34,0.24)",
+    sparkFillBottom: "rgba(242,100,34,0.02)",
   },
 };
 
@@ -145,6 +160,7 @@ export interface SingleKpiCardProps {
   theme: CardTheme;
   icon: ReactNode;
   trend?: SeriesPoint[];
+  definition?: MetricDefinition;
   extraNote?: string;
   badge?: string;
   /** Replaces the "Selected period" line when the figure has no previous-period comparison. */
@@ -153,7 +169,7 @@ export interface SingleKpiCardProps {
   loading?: boolean;
 }
 
-export function DashboardKpiCard({ id, title, kpi, range, theme: themeName, icon, trend, extraNote, badge, footer, loading = false }: SingleKpiCardProps) {
+export function DashboardKpiCard({ id, title, kpi, range, theme: themeName, icon, trend, definition, extraNote, badge, footer, loading = false }: SingleKpiCardProps) {
   const t = THEMES[themeName];
   const unavailable = !loading && (!kpi || kpi.value === null);
   const current = kpi?.value ?? 0;
@@ -199,6 +215,15 @@ export function DashboardKpiCard({ id, title, kpi, range, theme: themeName, icon
             )}
           </div>
         </div>
+        {definition ? (
+          <InfoTip
+            label={title}
+            definition={definition}
+            extraNote={extraNote}
+            tone={themeName === "purple" || themeName === "blue" ? "light" : "dark"}
+            align="right"
+          />
+        ) : null}
       </div>
 
       <div className="mt-3 flex items-end justify-between gap-2">

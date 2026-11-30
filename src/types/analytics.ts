@@ -90,12 +90,38 @@ export interface Attribution {
 
 export interface LeadsData {
   kpis: Kpi[];
-  sources: { id: string; label: string; enquiries: number; buyers: number; previousEnquiries: number }[];
+  enquiryTrend?: SeriesPoint[];
+  sources: {
+    id: string;
+    label: string;
+    status?: "known" | "unrecorded" | "unknown";
+    enquiries: number;
+    buyers: number;
+    previousEnquiries: number;
+  }[];
+  sourceQuality?: {
+    unrecordedEnquiries: number;
+    unknownEnquiries: number;
+    unknownSourceCount: number;
+  };
   sourceTrends: { id: string; label: string; total: number; points: SeriesPoint[] }[];
   yearly: { years: number[]; rows: { id: string; label: string; values: number[]; total: number }[]; totals: number[] };
-  multiSource: { buyersInRange: number; multiSourceInRange: number; buyersAllTime: number; multiSourceAllTime: number };
+  multiSource: {
+    buyersInRange: number;
+    multiSourceInRange: number;
+    multiSourcePrevious?: number;
+    buyersAllTime: number;
+    multiSourceAllTime: number;
+  };
   attribution: Attribution;
   websiteForm: { submissions: number; matchedInRouted: number };
+  websiteRouted?: {
+    sourceId: string;
+    label: string;
+    enquiries: number;
+    previousEnquiries: number;
+    buyers: number;
+  } | null;
   conversion: { newLeads: number; toured: number; bought: number };
 }
 

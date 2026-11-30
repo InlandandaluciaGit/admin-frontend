@@ -32,7 +32,7 @@ Administrators sign in with their **existing username and password** from the
 legacy `CONTACT` table. Nothing in the database is created or changed.
 
 - The browser only talks to this app's own origin. `next.config.ts` rewrites
-  `/api/admin/*` to the Inland API (`ADMIN_API_URL`, default
+  `/api/admin/*` to the Inland API (`NEXT_PUBLIC_API_URL`, default
   `http://localhost:4002`), so the session cookie is first-party.
 - The API sets an **HTTP-only** session cookie (`inland_admin_session`). The
   frontend never sees or stores a token, and nothing is kept in `localStorage`.
@@ -43,11 +43,12 @@ legacy `CONTACT` table. Nothing in the database is created or changed.
   session when the window regains focus.
 - Logout calls `POST /api/admin/auth/logout`, which ends the session on the server.
 
-Environment (server-side only, set when running `next dev` / `next build`):
+Environment (set when running `next dev` / `next build`):
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `ADMIN_API_URL` | `http://localhost:4002` | Base URL of the Inland API (`BackEnd/`) |
+| `PORT` | `3000` | Listen port (`npm start` / `npm run dev`). Railway sets this automatically — use the same value in Generate Domain. |
+| `NEXT_PUBLIC_API_URL` | `http://localhost:4002` | Inland API base URL. Origin only, or a FrontEnd-style value ending in `/api/v1` (suffix is stripped). |
 
 To run locally, start the API (`cd ../BackEnd && npm run dev`) and then this app.
 

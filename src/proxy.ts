@@ -10,7 +10,10 @@ import { ROUTES } from "@/constants/site";
  * cannot be reached the guard fails closed and sends the user to /login.
  */
 const SESSION_COOKIE = "inland_admin_session";
-const ADMIN_API_URL = (process.env.ADMIN_API_URL || "http://localhost:4002").replace(/\/+$/, "");
+const NEXT_PUBLIC_API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4002")
+  .trim()
+  .replace(/\/+$/, "")
+  .replace(/\/api\/v1$/i, "");
 const PUBLIC_PATHS = new Set<string>([ROUTES.login]);
 
 async function hasValidSession(request: NextRequest): Promise<boolean> {
@@ -19,7 +22,7 @@ async function hasValidSession(request: NextRequest): Promise<boolean> {
   // Forward the client address so the API's per-IP rate limiting does not lump every admin together.
   const clientIp = request.headers.get("x-forwarded-for")?.split(",").pop()?.trim();
   try {
-    const response = await fetch(`${ADMIN_API_URL}/api/admin/auth/me`, {
+    const response = await fetch(`${NEXT_PUBLIC_API_URL}/api/admin/auth/me`, {
       headers: {
         cookie: `${SESSION_COOKIE}=${encodeURIComponent(token)}`,
         accept: "application/json",

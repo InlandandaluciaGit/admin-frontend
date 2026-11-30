@@ -2,7 +2,7 @@
  * Admin authentication service: the single integration point for auth.
  *
  * Talks to the Inland API at /api/admin/auth/*. Requests stay on this app's
- * own origin, and `next.config.ts` rewrites them to the API (ADMIN_API_URL). The
+ * own origin, and `next.config.ts` rewrites them to the API (NEXT_PUBLIC_API_URL). The
  * session lives in an HTTP-only cookie set by the API, so this module never
  * sees or stores a token. No localStorage is used.
  */

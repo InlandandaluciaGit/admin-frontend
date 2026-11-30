@@ -1,31 +1,15 @@
 import type { NextConfig } from "next";
 
 /**
- * Base URL of the Inland API (BackEnd/). Browser calls stay on this app's
- * origin (/api/admin/...); Next.js rewrites them here.
- * Accepts either an origin (`http://localhost:4002`) or a FrontEnd-style
- * value that ends with `/api/v1` — the `/api/v1` suffix is stripped.
+ * API proxy is implemented as a runtime Route Handler:
+ *   src/app/api/admin/[...path]/route.ts
+ *
+ * Do not put API rewrites here — next.config is easy to bake at build time
+ * without Railway/Vercel env, which caused repeated /api/admin 404s.
  */
-function resolveApiOrigin(raw: string | undefined): string {
-  return (raw || "http://localhost:4002")
-    .trim()
-    .replace(/\/+$/, "")
-    .replace(/\/api\/v1$/i, "");
-}
-
-const API_ORIGIN = resolveApiOrigin(process.env.NEXT_PUBLIC_API_URL);
-
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
-  async rewrites() {
-    return [
-      {
-        source: "/api/admin/:path*",
-        destination: `${API_ORIGIN}/api/admin/:path*`,
-      },
-    ];
-  },
   turbopack: {
     rules: {
       "*.css": {

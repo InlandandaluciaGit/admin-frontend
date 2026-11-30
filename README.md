@@ -47,8 +47,12 @@ Environment (set when running `next dev` / `next build`):
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `PORT` | `3000` | Listen port (`npm start` / `npm run dev`). Railway sets this automatically — use the same value in Generate Domain. |
-| `NEXT_PUBLIC_API_URL` | `http://localhost:4002` | Inland API base URL. Origin only, or a FrontEnd-style value ending in `/api/v1` (suffix is stripped). |
+| `PORT` | `3000` | Listen port. On Railway, Generate Domain target port must match this value. |
+| `API_URL` | — | Preferred server-side Inland API origin (read every request by `/api/admin` proxy). |
+| `ADMIN_API_URL` | — | Alias for `API_URL`. |
+| `NEXT_PUBLIC_API_URL` | `http://localhost:4002` | Fallback API origin. Origin only, or value ending in `/api/v1` (suffix stripped). Do not wrap in quotes in Railway/Vercel. |
+
+API proxy: `src/app/api/admin/[...path]/route.ts` (runtime). Do not rely on `next.config` rewrites for the API URL.
 
 To run locally, start the API (`cd ../BackEnd && npm run dev`) and then this app.
 

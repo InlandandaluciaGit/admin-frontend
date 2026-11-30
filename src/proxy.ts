@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { ROUTES } from "@/constants/site";
-import { API_ORIGIN } from "@/config/env";
+import { getApiOrigin } from "@/config/env";
 
 /**
  * Route guard. Runs on the server before any page renders.
@@ -19,7 +19,7 @@ async function hasValidSession(request: NextRequest): Promise<boolean> {
   // Forward the client address so the API's per-IP rate limiting does not lump every admin together.
   const clientIp = request.headers.get("x-forwarded-for")?.split(",").pop()?.trim();
   try {
-    const response = await fetch(`${API_ORIGIN}/api/admin/auth/me`, {
+    const response = await fetch(`${getApiOrigin()}/api/admin/auth/me`, {
       headers: {
         cookie: `${SESSION_COOKIE}=${encodeURIComponent(token)}`,
         accept: "application/json",

@@ -13,13 +13,18 @@ function resolveApiOrigin(raw: string | undefined): string {
     .replace(/\/api\/v1$/i, "");
 }
 
-const NEXT_PUBLIC_API_URL = resolveApiOrigin(process.env.NEXT_PUBLIC_API_URL);
+const API_ORIGIN = resolveApiOrigin(process.env.NEXT_PUBLIC_API_URL);
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   async rewrites() {
-    return [{ source: "/api/admin/:path*", destination: `${NEXT_PUBLIC_API_URL}/api/admin/:path*` }];
+    return [
+      {
+        source: "/api/admin/:path*",
+        destination: `${API_ORIGIN}/api/admin/:path*`,
+      },
+    ];
   },
   turbopack: {
     rules: {

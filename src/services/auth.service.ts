@@ -7,8 +7,10 @@
  * sees or stores a token. No localStorage is used.
  */
 import type { AdminPartnerAccess, AdminUser, LoginCredentials, LoginOptions } from "@/types/auth";
+import { ADMIN_API_PREFIX } from "@/config/env";
 
-const AUTH_BASE = "/api/admin/auth";
+/** Same-origin path; Next rewrites to NEXT_PUBLIC_API_URL. */
+const AUTH_BASE = `${ADMIN_API_PREFIX}/auth`;
 
 export class AuthError extends Error {
   constructor(

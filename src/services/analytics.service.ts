@@ -3,8 +3,9 @@
  * to the Inland API (see next.config.ts), carrying the HTTP-only admin session.
  */
 import type { AnalyticsResponse, PropertyListData, PropertyListKind, RangeSelection, ResolvedRange } from "@/types/analytics";
+import { ADMIN_API_PREFIX } from "@/config/env";
 
-const BASE = "/api/admin/analytics";
+const BASE = `${ADMIN_API_PREFIX}/analytics`;
 
 export class AnalyticsError extends Error {
   constructor(

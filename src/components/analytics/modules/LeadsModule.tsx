@@ -19,7 +19,6 @@ import { useDateRange } from "@/hooks/useDateRange";
 import { cn } from "@/lib/cn";
 import { rangeQuery } from "@/services/analytics.service";
 import type { AnalyticsResponse, LeadsData, RangeSelection } from "@/types/analytics";
-import { DefinitionsPanel } from "../DefinitionsPanel";
 import { SourceTable } from "../SourceTable";
 import { SourceTrends } from "../SourceTrends";
 
@@ -426,15 +425,6 @@ function LeadsContent({
       >
         <YearlyTable yearly={data.yearly} />
       </AnalyticsCard>
-
-      {/* 6. Provenance & Metric Definitions */}
-      <div className="mt-1 flex flex-col gap-3">
-        <p className="text-xs text-fg-subtle">
-          Calculated {new Date(response.generatedAt).toLocaleString("en-GB")} from the live Inland database (read-only; cached for up to 2
-          minutes). Scope: all partner offices.
-        </p>
-        <DefinitionsPanel definitions={definitions} />
-      </div>
     </div>
   );
 }

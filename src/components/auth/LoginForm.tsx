@@ -70,7 +70,6 @@ export function LoginForm() {
         fullWidth
         isLoading={isSubmitting}
         loadingText="Signing in…"
-        rightIcon={<Icon name="arrowRight" size={20} />}
         className="mt-1"
       >
         Sign In

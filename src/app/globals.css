@@ -69,8 +69,8 @@
   --color-warning-700: #8a5a00;
 
   /* Typography */
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Layout */
   --spacing-sidebar: 16rem;
@@ -120,12 +120,21 @@
 @layer base {
   html {
     color-scheme: light;
+    font-family: var(--font-sans);
   }
 
   body {
     background-color: var(--color-canvas);
     color: var(--color-fg);
     font-family: var(--font-sans);
+  }
+
+  button,
+  input,
+  select,
+  textarea,
+  optgroup {
+    font-family: inherit;
   }
 
   :focus-visible {

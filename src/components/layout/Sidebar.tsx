@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import { Logo } from "@/components/common/Logo";
 import { Icon } from "@/components/ui/Icon";
 import { NAV_SECTIONS } from "@/constants/navigation";
@@ -17,7 +18,123 @@ import { useSidebar } from "./SidebarContext";
 const itemBase =
   "group relative flex h-10 w-full items-center gap-3 rounded-md px-3 text-[0.875rem] transition-colors";
 
-function SidebarNavItem({ item, active, collapsed, onNavigate }: { item: NavItem; active: boolean; collapsed: boolean; onNavigate: () => void }) {
+function SidebarNavItem({
+  item,
+  pathname,
+  collapsed,
+  onNavigate,
+}: {
+  item: NavItem;
+  pathname: string;
+  collapsed: boolean;
+  onNavigate: () => void;
+}) {
+  const hasChildren = Boolean(item.children?.length);
+  const hasActiveChild = Boolean(item.children?.some((child) => isActivePath(pathname, child.href)));
+  const active = isActivePath(pathname, item.href);
+  const [expanded, setExpanded] = useState(hasActiveChild);
+  const [prevHasActiveChild, setPrevHasActiveChild] = useState(hasActiveChild);
+
+  if (prevHasActiveChild !== hasActiveChild) {
+    setPrevHasActiveChild(hasActiveChild);
+    if (hasActiveChild) setExpanded(true);
+  }
+
+  if (hasChildren && item.children) {
+    return (
+      <div className="flex flex-col gap-0.5">
+        <div
+          className={cn(
+            "group flex h-10 w-full items-center rounded-md text-[0.875rem] transition-colors",
+            collapsed && "lg:justify-center",
+            hasActiveChild
+              ? "bg-brand-50 font-semibold text-brand-700"
+              : "font-medium text-fg-muted hover:bg-brand-50 hover:text-brand-600",
+          )}
+        >
+          <Link
+            href={item.href}
+            onClick={() => {
+              setExpanded(true);
+              onNavigate();
+            }}
+            title={collapsed ? item.label : undefined}
+            className={cn(
+              "flex h-full flex-1 items-center gap-3 px-3 min-w-0",
+              collapsed && "lg:justify-center lg:px-0",
+            )}
+          >
+            <Icon
+              name={item.icon}
+              size={19}
+              className={cn("shrink-0", hasActiveChild ? "text-brand-600" : "text-fg-subtle group-hover:text-brand-600")}
+            />
+            <span className={cn("flex-1 truncate text-left", collapsed && "lg:sr-only")}>{item.label}</span>
+          </Link>
+          <button
+            type="button"
+            onClick={() => setExpanded((prev) => !prev)}
+            aria-expanded={expanded}
+            aria-label={`Toggle ${item.label} menu`}
+            className={cn(
+              "mr-1.5 flex size-7 shrink-0 items-center justify-center rounded text-fg-subtle hover:bg-brand-100/70 hover:text-brand-700",
+              collapsed && "lg:hidden",
+            )}
+          >
+            <Icon name={expanded ? "chevronDown" : "chevronRight"} size={15} />
+          </button>
+        </div>
+
+        {expanded && !collapsed ? (
+          <ul className="ml-4 flex flex-col gap-0.5 border-l border-border pl-2.5">
+            {item.children
+              .filter((child) => !child.hidden)
+              .map((child) => {
+                if (child.status === "soon") {
+                  return (
+                    <li key={child.href}>
+                      <span
+                        aria-disabled="true"
+                        title={`${child.label} — coming soon`}
+                        className="flex h-9 w-full cursor-not-allowed items-center justify-between gap-2 rounded-md px-3 text-[0.8125rem] font-medium text-fg-subtle"
+                      >
+                        <span className="truncate">{child.label}</span>
+                        <span className="shrink-0 rounded-md bg-surface-muted px-1.5 py-px text-[10px] font-semibold tracking-wide text-fg-subtle uppercase">
+                          Soon
+                        </span>
+                      </span>
+                    </li>
+                  );
+                }
+
+                const siblingMatches = Boolean(
+                  item.children?.some((other) => other.href !== child.href && isActivePath(pathname, other.href)),
+                );
+                const childActive = !siblingMatches && isActivePath(pathname, child.href);
+                return (
+                  <li key={child.href}>
+                    <Link
+                      href={child.href}
+                      onClick={onNavigate}
+                      aria-current={childActive ? "page" : undefined}
+                      className={cn(
+                        "flex h-9 w-full items-center rounded-md px-3 text-[0.8125rem] transition-colors",
+                        childActive
+                          ? "bg-brand-600 font-semibold text-white shadow-sm shadow-brand-600/20"
+                          : "font-medium text-fg-muted hover:bg-brand-50 hover:text-brand-600",
+                      )}
+                    >
+                      <span className="truncate">{child.label}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+          </ul>
+        ) : null}
+      </div>
+    );
+  }
+
   const isSoon = item.status === "soon";
   const label = <span className={cn("flex-1 truncate", collapsed && "lg:sr-only")}>{item.label}</span>;
   const icon = <Icon name={item.icon} size={19} className="shrink-0" />;
@@ -126,11 +243,13 @@ export function Sidebar() {
                 </>
               ) : null}
               <ul className="flex flex-col gap-0.5">
-                {section.items.map((item) => (
+                {section.items
+                  .filter((item) => !item.hidden)
+                  .map((item) => (
                   <li key={item.href}>
                     <SidebarNavItem
                       item={item}
-                      active={isActivePath(pathname, item.href)}
+                      pathname={pathname}
                       collapsed={collapsed}
                       onNavigate={closeMobile}
                     />

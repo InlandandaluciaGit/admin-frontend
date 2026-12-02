@@ -11,6 +11,8 @@ export interface NavItem {
   href: string;
   icon: IconName;
   status?: NavItemStatus;
+  hidden?: boolean;
+  children?: NavItem[];
 }
 
 export interface NavSection {

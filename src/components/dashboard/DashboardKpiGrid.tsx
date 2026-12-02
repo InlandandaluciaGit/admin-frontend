@@ -9,7 +9,7 @@ import type { Kpi, MetricDefinition, OverviewData, ResolvedRange, SeriesPoint } 
 const intFmt = new Intl.NumberFormat("en-GB");
 const pctFmt = new Intl.NumberFormat("en-GB", { style: "percent", maximumFractionDigits: 1, signDisplay: "exceptZero" });
 
-export type CardTheme = "purple" | "blue" | "green" | "amber";
+export type CardTheme = "purple" | "blue" | "green" | "amber" | "rose";
 
 interface ThemeConfig {
   card: string;
@@ -82,6 +82,20 @@ const THEMES: Record<CardTheme, ThemeConfig> = {
     sparkStroke: "#f26422",
     sparkFillTop: "rgba(242,100,34,0.24)",
     sparkFillBottom: "rgba(242,100,34,0.02)",
+  },
+  rose: {
+    card: "bg-gradient-to-br from-[#fad0d7] via-[#fde1e6] to-[#fff0f3] text-[#281519] shadow-[0_8px_24px_-6px_rgba(225,29,72,0.18)]",
+    iconBox: "bg-gradient-to-br from-[#e11d48] to-[#be123c] text-white shadow-sm",
+    title: "text-[#4a222b]",
+    value: "text-[#220e13]",
+    deltaBg: "bg-white/75 text-[#281519]",
+    deltaPos: "text-[#15623a]",
+    deltaNeg: "text-[#a51d24]",
+    deltaNeutral: "text-[#5c363e]",
+    muted: "text-[#6b3c45]",
+    sparkStroke: "#e11d48",
+    sparkFillTop: "rgba(225,29,72,0.22)",
+    sparkFillBottom: "rgba(225,29,72,0.02)",
   },
 };
 
@@ -162,14 +176,17 @@ export interface SingleKpiCardProps {
   trend?: SeriesPoint[];
   definition?: MetricDefinition;
   extraNote?: string;
+  showInfo?: boolean;
   badge?: string;
   /** Replaces the "Selected period" line when the figure has no previous-period comparison. */
   footer?: ReactNode;
   /** The figure is still being fetched: show the shared loader instead of "Unavailable". */
   loading?: boolean;
+  /** Slightly tighter layout for 5-card rows on desktop. */
+  compact?: boolean;
 }
 
-export function DashboardKpiCard({ id, title, kpi, range, theme: themeName, icon, trend, definition, extraNote, badge, footer, loading = false }: SingleKpiCardProps) {
+export function DashboardKpiCard({ id, title, kpi, range, theme: themeName, icon, trend, definition, extraNote, showInfo = false, badge, footer, loading = false, compact = false }: SingleKpiCardProps) {
   const t = THEMES[themeName];
   const unavailable = !loading && (!kpi || kpi.value === null);
   const current = kpi?.value ?? 0;
@@ -189,14 +206,14 @@ export function DashboardKpiCard({ id, title, kpi, range, theme: themeName, icon
   }
 
   return (
-    <div className={cn("relative flex h-full min-h-[136px] flex-col justify-between overflow-hidden rounded-2xl p-5", t.card)}>
+    <div className={cn("relative flex h-full flex-col justify-between overflow-hidden rounded-2xl", compact ? "min-h-[126px] p-4" : "min-h-[136px] p-5", t.card)}>
       <div className="flex items-start justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-3.5">
-          <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-xl", t.iconBox)} aria-hidden="true">
+        <div className={cn("flex min-w-0 items-center", compact ? "gap-3" : "gap-3.5")}>
+          <span className={cn("flex shrink-0 items-center justify-center rounded-xl", compact ? "size-10" : "size-11", t.iconBox)} aria-hidden="true">
             {icon}
           </span>
           <div className="min-w-0">
-            <p className={cn("flex min-w-0 items-center gap-1.5 text-[13px] font-medium", t.title)}>
+            <p className={cn("flex min-w-0 items-center gap-1.5 font-medium", compact ? "text-xs" : "text-[13px]", t.title)}>
               <span className="truncate">{title}</span>
               {badge ? (
                 <span title={extraNote} className={cn("shrink-0 rounded-full px-1.5 py-px text-[10px] font-semibold tracking-wide uppercase", t.deltaBg)}>
@@ -211,11 +228,11 @@ export function DashboardKpiCard({ id, title, kpi, range, theme: themeName, icon
             ) : unavailable ? (
               <p className={cn("mt-0.5 text-xl font-bold tracking-tight sm:text-2xl", t.value)}>Unavailable</p>
             ) : (
-              <p className={cn("mt-0.5 text-3xl font-bold tracking-tight tabular-nums", t.value)}>{intFmt.format(current)}</p>
+              <p className={cn("mt-0.5 font-bold tracking-tight tabular-nums", compact ? "text-2xl" : "text-3xl", t.value)}>{intFmt.format(current)}</p>
             )}
           </div>
         </div>
-        {definition ? (
+        {definition || showInfo ? (
           <InfoTip
             label={title}
             definition={definition}

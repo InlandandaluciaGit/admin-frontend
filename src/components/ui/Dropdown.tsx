@@ -30,12 +30,23 @@ interface DropdownProps {
   /** Optional non-interactive content shown above the items. */
   header?: ReactNode;
   align?: "left" | "right";
+  vertical?: "bottom" | "top";
+  size?: "md" | "sm";
   triggerClassName?: string;
 }
 
 const ENABLED_ITEM = '[role="menuitem"]:not([aria-disabled="true"])';
 
-export function Dropdown({ trigger, triggerLabel, items, header, align = "right", triggerClassName }: DropdownProps) {
+export function Dropdown({
+  trigger,
+  triggerLabel,
+  items,
+  header,
+  align = "right",
+  vertical = "bottom",
+  size = "md",
+  triggerClassName,
+}: DropdownProps) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -78,7 +89,8 @@ export function Dropdown({ trigger, triggerLabel, items, header, align = "right"
 
   const itemClass = (item: DropdownItemBase) =>
     cn(
-      "flex w-full items-center gap-2.5 rounded px-2.5 py-2 text-left text-sm focus:outline-none",
+      "flex w-full items-center rounded text-left focus:outline-none",
+      size === "sm" ? "gap-2 px-2.5 py-1.5 text-xs font-medium" : "gap-2.5 px-2.5 py-2 text-sm",
       item.disabled
         ? "cursor-not-allowed text-fg-subtle"
         : item.tone === "danger"
@@ -115,7 +127,9 @@ export function Dropdown({ trigger, triggerLabel, items, header, align = "right"
           aria-label={triggerLabel}
           onKeyDown={onMenuKeyDown}
           className={cn(
-            "absolute top-full z-50 mt-2 min-w-56 rounded-md border border-border bg-surface p-1 shadow-popover",
+            "absolute z-50 border border-border bg-surface p-1 shadow-popover",
+            size === "sm" ? "min-w-36 rounded-lg" : "min-w-56 rounded-md",
+            vertical === "top" ? "bottom-full mb-2" : "top-full mt-2",
             align === "right" ? "right-0" : "left-0",
           )}
         >
@@ -123,7 +137,7 @@ export function Dropdown({ trigger, triggerLabel, items, header, align = "right"
           {items.map((item) => {
             const content = (
               <>
-                {item.icon ? <Icon name={item.icon} size={16} /> : null}
+                {item.icon ? <Icon name={item.icon} size={size === "sm" ? 14 : 16} /> : null}
                 <span className="flex-1">{item.label}</span>
                 {item.badge ? (
                   <span className="rounded bg-surface-muted px-1.5 py-0.5 text-[10px] font-medium text-fg-subtle uppercase">

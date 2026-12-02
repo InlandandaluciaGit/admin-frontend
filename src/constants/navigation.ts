@@ -11,7 +11,20 @@ import { ROUTES } from "./site";
 export const NAV_SECTIONS: NavSection[] = [
   {
     id: "overview",
-    items: [{ label: "Dashboard", href: ROUTES.dashboard, icon: "dashboard", status: "available" }],
+    items: [
+      { label: "Dashboard", href: ROUTES.dashboard, icon: "dashboard", status: "available" },
+      {
+        label: "Property",
+        href: "/properties",
+        icon: "building",
+        status: "available",
+        children: [
+          { label: "Manage Property", href: "/properties", icon: "checklist", status: "available" },
+          { label: "Featured Property", href: "/properties/featured", icon: "star", status: "soon" },
+          { label: "Exclusive Property", href: "/properties/exclusive", icon: "sparkles", status: "soon" },
+        ],
+      },
+    ],
   },
   {
     id: "analytics",
@@ -21,6 +34,8 @@ export const NAV_SECTIONS: NavSection[] = [
       { label: "Sales", href: "/analytics/sales", icon: "key", status: "available" },
       { label: "Website", href: "/analytics/website", icon: "globe", status: "available" },
       { label: "Properties", href: "/analytics/properties", icon: "building", status: "available" },
+      { label: "Homepage rotation", href: "/analytics/homepage", icon: "home", status: "available", hidden: true },
+      { label: "Property filters", href: "/analytics/filters", icon: "filter", status: "available", hidden: true },
     ],
   },
 ];

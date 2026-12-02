@@ -143,12 +143,43 @@ export interface UnavailableMetric {
   reason: string;
 }
 
+export interface WebsiteTypeViewRow {
+  id: string;
+  label: string;
+  listings: number;
+  views: number;
+  share: number;
+  viewsPerListing: number | null;
+}
+
+export interface WebsiteAreaViewRow extends WebsiteTypeViewRow {
+  region: string | null;
+}
+
+export interface WebsiteTopViewedRow {
+  propertyId?: number;
+  ref: string;
+  type: string;
+  area: string;
+  region?: string;
+  price?: number | null;
+  createdAt?: string | null;
+  views: number;
+  ageDays: number | null;
+  viewsPerDay: number | null;
+}
+
 export interface WebsiteData {
   ga4: { configured: false; reason: string; trackingInstalled: true; customEvents: false };
+  publicSiteUrl?: string | null;
+  liveCount?: number;
+  totalLiveViews?: number;
   kpis: Kpi[];
   websiteEnquiryTrend: SeriesPoint[];
   viewsByType: Breakdown[];
-  topViewed: { ref: string; type: string; area: string; views: number; ageDays: number | null; viewsPerDay: number | null }[];
+  viewsByTypeDetails?: WebsiteTypeViewRow[];
+  viewsByArea?: WebsiteAreaViewRow[];
+  topViewed: WebsiteTopViewedRow[];
   unavailable: UnavailableMetric[];
 }
 
@@ -209,6 +240,7 @@ export interface FeaturedEntry {
   propertyId: number | null;
   type: string;
   area: string;
+  price?: number | null;
   sortOrder: number | null;
   featuredDate: string | null;
   expiryDate: string | null;
@@ -227,6 +259,7 @@ export interface HomepageData {
     live: number;
     newWithin30Days: number;
     priceReduced: number;
+    newEligible?: number;
     popularEligible: number;
     featuredTotal: number;
     featuredLive: number;
@@ -236,10 +269,42 @@ export interface HomepageData {
   rules: { newListings: string; popular: string; exclusives: string; shared: string };
 }
 
-export type FilterStatus = "works" | "ignored" | "hidden" | "client-only";
+export type FilterStatus = "working" | "partial" | "unsupported" | "review";
+export type FilterCategory = "type" | "location" | "price" | "rooms" | "features" | "status" | "other";
+export type FilterRecommendation = "retain" | "improve" | "redundant" | "remove-or-implement" | "review";
+
+export interface FilterInventoryItem {
+  id: string;
+  name: string;
+  category: FilterCategory;
+  websiteParam: string | null;
+  apiParams: string;
+  dbMapping: string;
+  publicUi: string | null;
+  onPublicWebsite: boolean;
+  backOffice: boolean;
+  api: "applied" | "ignored" | "unused-endpoint";
+  status: FilterStatus;
+  functionality: string;
+  recommendation: FilterRecommendation;
+  recommendationNote: string;
+}
 
 export interface FiltersData {
-  inventory: { id: string; name: string; where: string; apiParams: string; implementation: string; status: FilterStatus; note?: string }[];
+  auditDate?: string;
+  summary?: {
+    total: number;
+    onWebsite: number;
+    applied: number;
+    unsupportedOrPartial: number;
+    requiresReview: number;
+    working: number;
+    partial: number;
+    unsupported: number;
+  };
+  inventory: FilterInventoryItem[];
+  verifiedFindings?: string[];
+  recommendations?: string[];
   sortOptions: { shown: string[]; apiOnly: string[] };
   redundancy: string[];
   advancedSearch: string;

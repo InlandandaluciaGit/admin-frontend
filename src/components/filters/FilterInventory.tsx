@@ -1,33 +1,20 @@
 "use client";
 
 import { useState } from "react";
+import { Badge, type BadgeTone } from "@/components/ui/Badge";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { cn } from "@/lib/cn";
-import {
-  CATEGORY_LABEL,
-  CATEGORY_ORDER,
-  FILTERS,
-  type AuditedFilter,
-  type FilterCategory,
-  type FilterStatus,
-  type Recommendation,
-} from "./filterAudit";
+import type { FilterCategory, FilterInventoryItem, FilterStatus } from "@/types/analytics";
+import { CATEGORY_LABEL, CATEGORY_ORDER, RECOMMENDATION_LABEL } from "./filterAudit";
 
-export const STATUS_META: Record<FilterStatus, { label: string; className: string; icon: string }> = {
-  working: { label: "Working", className: "bg-success-50 text-success-700", icon: "M20 6 9 17l-5-5" },
-  partial: { label: "Partially supported", className: "bg-[#eaf4fe] text-[#1d6fc0]", icon: "M5 12h14" },
-  unsupported: { label: "Unsupported", className: "bg-danger-50 text-danger-700", icon: "M18 6 6 18M6 6l12 12" },
-  review: { label: "Requires review", className: "bg-warning-50 text-warning-700", icon: "M12 8v5M12 16.5v.01" },
+export const STATUS_META: Record<FilterStatus, { label: string; tone: BadgeTone }> = {
+  working: { label: "Working", tone: "success" },
+  partial: { label: "Partially supported", tone: "brand" },
+  unsupported: { label: "Unsupported", tone: "danger" },
+  review: { label: "Requires review", tone: "warning" },
 };
 
-const RECOMMENDATION_LABEL: Record<Recommendation, string> = {
-  retain: "Retain",
-  improve: "Improve",
-  redundant: "Redundant",
-  "remove-or-implement": "Remove or implement",
-  review: "Review",
-};
-
-const API_LABEL: Record<AuditedFilter["api"], { text: string; tone: string }> = {
+const API_LABEL: Record<FilterInventoryItem["api"], { text: string; tone: string }> = {
   applied: { text: "Applied", tone: "text-success-700" },
   ignored: { text: "Ignored", tone: "text-danger-700" },
   "unused-endpoint": { text: "Endpoint unused", tone: "text-warning-700" },
@@ -36,153 +23,209 @@ const API_LABEL: Record<AuditedFilter["api"], { text: string; tone: string }> = 
 export function StatusPill({ status }: { status: FilterStatus }) {
   const meta = STATUS_META[status];
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap", meta.className)}>
-      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d={meta.icon} />
-      </svg>
+    <Badge tone={meta.tone} dot>
       {meta.label}
-    </span>
+    </Badge>
   );
 }
 
-function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={cn(
-        "rounded-full border px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors",
-        active ? "border-brand-600 bg-brand-600 text-white" : "border-border bg-surface text-fg-muted hover:border-border-strong hover:text-fg",
-      )}
-    >
-      {children}
-    </button>
-  );
-}
-
-export function FilterInventory() {
+/**
+ * Searchable and filterable filter inventory styled to match SourceTable and
+ * PropertiesTable across the completed analytics modules.
+ */
+export function FilterInventory({ items }: { items: FilterInventoryItem[] }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<FilterCategory | "all">("all");
   const [status, setStatus] = useState<FilterStatus | "all">("all");
 
   const q = query.trim().toLowerCase();
-  const matches = FILTERS.filter(
+  const matches = items.filter(
     (f) =>
       (category === "all" || f.category === category) &&
       (status === "all" || f.status === status) &&
-      (!q || [f.name, f.params, f.functionality, f.publicUi ?? ""].some((text) => text.toLowerCase().includes(q))),
+      (!q ||
+        [f.name, f.websiteParam ?? "", f.apiParams, f.dbMapping, f.functionality, f.publicUi ?? ""].some((text) =>
+          text.toLowerCase().includes(q),
+        )),
   );
   const groups = CATEGORY_ORDER.map((id) => ({ id, rows: matches.filter((f) => f.category === id) })).filter((g) => g.rows.length);
 
   return (
     <div className="flex flex-col">
+      {/* Toolbar: Search + Status segmented tabs + Category pills */}
       <div className="flex flex-col gap-3 px-5 sm:px-6">
-        <label className="relative block max-w-sm">
-          <span className="sr-only">Search filters</span>
-          <svg
-            width="15"
-            height="15"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-fg-subtle"
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <label className="relative block w-full lg:max-w-xs">
+            <span className="sr-only">Search filters</span>
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-fg-subtle"
+            >
+              <path d="m21 21-4.3-4.3M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14" />
+            </svg>
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search filter name or parameter"
+              className="h-9 w-full rounded-lg border border-border-strong bg-surface pr-3 pl-8 text-xs text-fg placeholder:text-fg-subtle"
+            />
+          </label>
+
+          <div
+            role="tablist"
+            aria-label="Filter by status"
+            className="inline-flex flex-wrap gap-0.5 self-start rounded-lg bg-surface-muted p-0.5 text-xs font-medium"
           >
-            <path d="m21 21-4.3-4.3M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14" />
-          </svg>
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by name or parameter"
-            className="h-9 w-full rounded-lg border border-border-strong bg-surface pr-3 pl-9 text-sm text-fg placeholder:text-fg-subtle"
-          />
-        </label>
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by category">
-          <Chip active={category === "all"} onClick={() => setCategory("all")}>
-            All categories
-          </Chip>
-          {CATEGORY_ORDER.map((id) => (
-            <Chip key={id} active={category === id} onClick={() => setCategory(id)}>
-              {CATEGORY_LABEL[id]}
-            </Chip>
-          ))}
+            <button
+              type="button"
+              role="tab"
+              aria-selected={status === "all"}
+              onClick={() => setStatus("all")}
+              className={cn(
+                "rounded-md px-2.5 py-1 transition-colors",
+                status === "all" ? "bg-surface text-brand-700 shadow-card" : "text-fg-muted hover:text-fg",
+              )}
+            >
+              All status
+            </button>
+            {(Object.keys(STATUS_META) as FilterStatus[]).map((id) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={status === id}
+                onClick={() => setStatus(id)}
+                className={cn(
+                  "rounded-md px-2.5 py-1 transition-colors",
+                  status === id ? "bg-surface text-brand-700 shadow-card" : "text-fg-muted hover:text-fg",
+                )}
+              >
+                {STATUS_META[id].label}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by status">
-          <Chip active={status === "all"} onClick={() => setStatus("all")}>
-            Any status
-          </Chip>
-          {(Object.keys(STATUS_META) as FilterStatus[]).map((id) => (
-            <Chip key={id} active={status === id} onClick={() => setStatus(id)}>
-              {STATUS_META[id].label}
-            </Chip>
-          ))}
+
+        <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Filter by category">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={category === "all"}
+            onClick={() => setCategory("all")}
+            className={cn(
+              "rounded-lg px-2.5 py-1 text-xs font-medium transition-colors",
+              category === "all" ? "bg-brand-50 text-brand-700" : "text-fg-muted hover:bg-surface-muted hover:text-fg",
+            )}
+          >
+            All ({items.length})
+          </button>
+          {CATEGORY_ORDER.map((id) => {
+            const count = items.filter((f) => f.category === id).length;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={category === id}
+                onClick={() => setCategory(id)}
+                className={cn(
+                  "rounded-lg px-2.5 py-1 text-xs font-medium transition-colors",
+                  category === id ? "bg-brand-50 text-brand-700" : "text-fg-muted hover:bg-surface-muted hover:text-fg",
+                )}
+              >
+                {CATEGORY_LABEL[id]} ({count})
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      <p className="mt-3 px-5 text-xs text-fg-muted sm:px-6" aria-live="polite">
-        {matches.length} of {FILTERS.length} filters
-      </p>
-
       {groups.length === 0 ? (
-        <p className="px-5 py-10 text-center text-sm text-fg-muted sm:px-6">No filters match this search.</p>
+        <EmptyState
+          title="No matching filters"
+          description="Try clearing the search query or selecting a different category or status."
+          className="py-10"
+        />
       ) : (
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full min-w-[920px] text-sm">
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full min-w-[920px] border-collapse text-sm">
             <caption className="sr-only">Property filter inventory</caption>
             <thead>
-              <tr className="border-y border-border bg-surface-muted/40 text-left text-[11px] font-semibold tracking-wide text-fg-subtle uppercase">
-                <th scope="col" className="px-5 py-2.5 sm:px-6">
-                  Filter
+              <tr className="border-y border-border bg-surface-muted/60 text-left text-xs font-medium tracking-wide text-fg-subtle uppercase">
+                <th scope="col" className="px-5 py-3 sm:px-6">
+                  Filter &amp; Parameters
                 </th>
-                <th scope="col" className="px-3 py-2.5">
-                  Public website
+                <th scope="col" className="px-3 py-3">
+                  Database Mapping
                 </th>
-                <th scope="col" className="px-3 py-2.5">
-                  Back office*
+                <th scope="col" className="px-3 py-3">
+                  Website / API
                 </th>
-                <th scope="col" className="px-3 py-2.5">
-                  API
-                </th>
-                <th scope="col" className="px-3 py-2.5">
+                <th scope="col" className="px-3 py-3">
                   Status
                 </th>
-                <th scope="col" className="w-[26%] px-3 py-2.5">
-                  Current functionality
-                </th>
-                <th scope="col" className="px-5 py-2.5 sm:px-6">
-                  Recommendation
+                <th scope="col" className="w-[32%] px-5 py-3 sm:px-6">
+                  Observations &amp; Recommendation
                 </th>
               </tr>
             </thead>
             {groups.map((group) => (
               <tbody key={group.id} className="divide-y divide-border border-b border-border">
-                <tr className="bg-surface-muted/25">
-                  <th scope="rowgroup" colSpan={7} className="px-5 py-2 text-left text-xs font-semibold text-fg sm:px-6">
-                    {CATEGORY_LABEL[group.id]} <span className="font-normal text-fg-subtle">· {group.rows.length}</span>
+                <tr className="bg-surface-muted/30">
+                  <th scope="rowgroup" colSpan={5} className="px-5 py-2 text-left text-[11px] font-semibold tracking-wide text-fg-muted uppercase sm:px-6">
+                    {CATEGORY_LABEL[group.id]} <span className="font-normal text-fg-subtle">({group.rows.length})</span>
                   </th>
                 </tr>
                 {group.rows.map((f) => (
-                  <tr key={f.id} className="align-top">
-                    <th scope="row" className="px-5 py-3 text-left font-normal sm:px-6">
+                  <tr key={f.id} className="align-top transition-colors hover:bg-surface-muted/50">
+                    <th scope="row" className="px-5 py-3.5 text-left font-normal sm:px-6">
                       <p className="text-[13px] font-semibold text-fg">{f.name}</p>
-                      <code className="mt-0.5 block text-[11px] text-fg-muted">{f.params}</code>
+                      <div className="mt-1 space-y-0.5 text-[11px] text-fg-muted">
+                        <p>
+                          <span className="text-fg-subtle">Web:</span>{" "}
+                          {f.websiteParam ? <code className="rounded bg-surface-muted px-1 py-px text-fg">{f.websiteParam}</code> : <span>—</span>}
+                        </p>
+                        <p>
+                          <span className="text-fg-subtle">API:</span>{" "}
+                          <code className="rounded bg-surface-muted px-1 py-px text-fg">{f.apiParams}</code>
+                        </p>
+                      </div>
                     </th>
-                    <td className="px-3 py-3 text-xs">
-                      {f.publicUi ? <span className="text-fg">{f.publicUi}</span> : <span className="text-fg-subtle">Not offered</span>}
+                    <td className="px-3 py-3.5 text-xs">
+                      <code className="text-[11px] leading-relaxed text-fg-muted">{f.dbMapping}</code>
                     </td>
-                    <td className="px-3 py-3 text-xs text-fg-muted">{f.backOffice ? "Legacy search" : "—"}</td>
-                    <td className={cn("px-3 py-3 text-xs font-semibold whitespace-nowrap", API_LABEL[f.api].tone)}>{API_LABEL[f.api].text}</td>
-                    <td className="px-3 py-3">
+                    <td className="px-3 py-3.5 text-xs">
+                      <div className="space-y-1">
+                        <p>
+                          <span className="text-fg-subtle">Website: </span>
+                          <span className={f.onPublicWebsite ? "font-medium text-fg" : "text-fg-subtle"}>
+                            {f.onPublicWebsite ? "Displayed" : "Not displayed"}
+                          </span>
+                        </p>
+                        {f.publicUi ? <p className="text-[11px] text-fg-muted">{f.publicUi}</p> : null}
+                        <p>
+                          <span className="text-fg-subtle">API: </span>
+                          <span className={cn("font-semibold", API_LABEL[f.api].tone)}>{API_LABEL[f.api].text}</span>
+                        </p>
+                      </div>
+                    </td>
+                    <td className="px-3 py-3.5">
                       <StatusPill status={f.status} />
                     </td>
-                    <td className="px-3 py-3 text-xs leading-relaxed text-fg-muted">{f.functionality}</td>
-                    <td className="px-5 py-3 text-xs sm:px-6">
-                      <p className="font-semibold text-fg">{RECOMMENDATION_LABEL[f.recommendation]}</p>
-                      <p className="mt-0.5 text-fg-muted">{f.recommendationNote}</p>
+                    <td className="px-5 py-3.5 text-xs sm:px-6">
+                      <p className="leading-relaxed text-fg-muted">{f.functionality}</p>
+                      <p className="mt-1.5 text-fg">
+                        <span className="font-semibold">{RECOMMENDATION_LABEL[f.recommendation]}:</span>{" "}
+                        <span className="text-fg-muted">{f.recommendationNote}</span>
+                      </p>
                     </td>
                   </tr>
                 ))}
@@ -192,10 +235,13 @@ export function FilterInventory() {
         </div>
       )}
 
-      <p className="border-t border-border px-5 py-3 text-[11px] text-fg-subtle sm:px-6">
-        * The legacy back office is not part of this codebase. “Legacy search” repeats the earlier technical audit (its search procedures take the
-        core filters) and was not re-verified in this review.
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-surface-muted/40 px-5 py-3 text-xs text-fg-muted sm:px-6" aria-live="polite">
+        <span>
+          Showing <strong className="text-fg tabular-nums">{matches.length}</strong> of{" "}
+          <strong className="text-fg tabular-nums">{items.length}</strong> audited filters
+        </span>
+        <span className="text-fg-subtle">Filter usage is not logged; statuses reflect verified code flow.</span>
+      </div>
     </div>
   );
 }

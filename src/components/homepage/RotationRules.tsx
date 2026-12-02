@@ -72,21 +72,20 @@ export function RotationRules({ limit }: { limit: number }) {
   );
 }
 
-/** Why there is no history or impact chart on this page. */
+/** Neutral informational note explaining why historical rotation is unavailable. */
 export function HistoryLimitation() {
   return (
-    <div className="flex gap-3 rounded-2xl border border-dashed border-border-strong bg-surface p-5">
+    <div className="flex gap-3 rounded-2xl border border-border bg-surface p-5 shadow-card">
       <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-surface-muted text-fg-muted" aria-hidden="true">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
           <path d="M3 3v5h5M3.05 13A9 9 0 1 0 6 5.3L3 8M12 7v5l4 2" />
         </svg>
       </span>
-      <div className="min-w-0 text-sm">
-        <p className="font-semibold text-fg">No homepage history is recorded</p>
-        <p className="mt-1 text-fg-muted">
-          The database does not store past homepage selections, impressions or clicks, so this page shows the current selection only. It cannot
-          show which properties appeared before, or whether being on the homepage led to enquiries or sales. Measuring that would need
-          impression and click tracking on the homepage from now on.
+      <div className="min-w-0 text-xs leading-relaxed text-fg-muted">
+        <p className="text-sm font-semibold text-fg">About homepage history</p>
+        <p className="mt-1">
+          The database does not store past homepage selections, impressions or clicks, so this page reflects the current live selection only.
+          Measuring homepage impact over time would require impression and click event tracking.
         </p>
       </div>
     </div>

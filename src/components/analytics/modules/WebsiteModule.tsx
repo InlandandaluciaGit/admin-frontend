@@ -7,31 +7,15 @@ import { DashboardKpiCard } from "@/components/dashboard/DashboardKpiGrid";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { GlobalLoader } from "@/components/ui/GlobalLoader";
-import { Table, type TableColumn } from "@/components/ui/Table";
 import { AnalyticsReadiness } from "@/components/website/AnalyticsReadiness";
+import { MostViewedPropertiesTable } from "@/components/website/MostViewedPropertiesTable";
+import { ViewsBreakdownTable } from "@/components/website/ViewsBreakdownTable";
 import { useAnalytics } from "@/hooks/useAnalytics";
 import { useDateRange } from "@/hooks/useDateRange";
 import { cn } from "@/lib/cn";
-import type { AnalyticsResponse, LeadsData, WebsiteData } from "@/types/analytics";
-import { BreakdownBars } from "../BreakdownBars";
+import type { AnalyticsResponse, LeadsData, RangeSelection, WebsiteData, WebsiteTypeViewRow } from "@/types/analytics";
 
 const fullFmt = new Intl.NumberFormat("en-GB");
-
-type TopRow = WebsiteData["topViewed"][number];
-
-const TOP_COLUMNS: TableColumn<TopRow>[] = [
-  { id: "ref", header: "Ref", cell: (r) => <span className="font-medium whitespace-nowrap">{r.ref}</span> },
-  { id: "type", header: "Type", hideBelow: "sm", cell: (r) => r.type },
-  { id: "area", header: "Area", hideBelow: "md", cell: (r) => r.area },
-  { id: "views", header: "All-time views", align: "right", cell: (r) => <span className="tabular-nums">{fullFmt.format(r.views)}</span> },
-  {
-    id: "rate",
-    header: "Views / day listed",
-    align: "right",
-    hideBelow: "md",
-    cell: (r) => <span className="tabular-nums text-fg-muted">{r.viewsPerDay === null ? "—" : r.viewsPerDay.toFixed(1)}</span>,
-  },
-];
 
 const icon = (d: string) => (
   <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
@@ -85,6 +69,7 @@ export function WebsiteModule() {
           leads={leads.response?.data ?? null}
           leadsPending={leads.loading || leads.refreshing}
           leadsError={leads.error}
+          selection={selection}
         />
       ) : null}
     </div>
@@ -97,9 +82,10 @@ interface WebsiteContentProps {
   leads: LeadsData | null;
   leadsPending: boolean;
   leadsError: string | null;
+  selection: RangeSelection;
 }
 
-function WebsiteContent({ response, refreshing, leads, leadsPending, leadsError }: WebsiteContentProps) {
+function WebsiteContent({ response, refreshing, leads, leadsPending, leadsError, selection }: WebsiteContentProps) {
   const { data, range, definitions } = response;
   const kpi = (id: string) => data.kpis.find((k) => k.id === id);
   const enquiries = kpi("websiteSourceEnquiries");
@@ -201,31 +187,77 @@ function WebsiteContent({ response, refreshing, leads, leadsPending, leadsError 
         </AnalyticsCard>
       </div>
 
-      {/* Most viewed | Views by type */}
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
-        <AnalyticsCard
-          id="top-viewed"
-          title="Most viewed live properties"
-          badge="All-time"
-          badgeTone="neutral"
-          definition={definitions.mostViewed}
-          note="Views per day listed divides all-time views by days since listing: a rough age adjustment, not a measured daily figure."
-          className="xl:col-span-8"
-          flush
-        >
-          <Table columns={TOP_COLUMNS} rows={data.topViewed} rowKey={(r) => r.ref} caption="Most viewed live properties" />
-        </AnalyticsCard>
+      {/* Section 1 – Most viewed live properties (wide card, all-time) */}
+      <AnalyticsCard
+        id="top-viewed"
+        title="Most viewed live properties"
+        badge="All-time"
+        badgeTone="neutral"
+        subtitle="Live listings (Display = 1, For Sale / Under Offer) ranked by PROPERTY.Viewed"
+        definition={definitions.mostViewed}
+        note="Views per day listed divides all-time views by days since Create_Date: an estimated age-adjusted rate, not measured daily tracking."
+        flush
+      >
+        <MostViewedPropertiesTable
+          initialRows={data.topViewed}
+          totalLive={data.liveCount ?? data.topViewed.length}
+          publicSiteUrl={data.publicSiteUrl}
+          selection={selection}
+        />
+      </AnalyticsCard>
 
+      {/* Section 2 – Views by property type & Views by area (balanced two-column layout) */}
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
         <AnalyticsCard
           id="views-type"
           title="Views by property type"
           badge="All-time"
           badgeTone="neutral"
-          subtitle="Live properties"
+          subtitle="All-time views and current live listings grouped by type"
           definition={definitions.viewsByCategory}
-          className="xl:col-span-4"
+          className="xl:col-span-6"
+          flush
         >
-          <BreakdownBars items={data.viewsByType} label="All-time views of live properties by type" valueLabel="Views" limit={8} />
+          <ViewsBreakdownTable
+            rows={
+              data.viewsByTypeDetails ??
+              (() => {
+                const total = data.viewsByType.reduce((sum, item) => sum + item.value, 0);
+                return data.viewsByType.map<WebsiteTypeViewRow>((item) => ({
+                  id: item.id,
+                  label: item.label,
+                  listings: 0,
+                  views: item.value,
+                  share: total > 0 ? item.value / total : 0,
+                  viewsPerListing: null,
+                }));
+              })()
+            }
+            dimensionLabel="Property type"
+            emptyText="No live property views recorded."
+            caption="All-time views of live properties by property type"
+          />
+        </AnalyticsCard>
+
+        <AnalyticsCard
+          id="views-area"
+          title="Views by area"
+          badge="All-time"
+          badgeTone="neutral"
+          subtitle="All-time views and current live listings grouped by area"
+          definition={definitions.viewsByArea ?? definitions.viewsByCategory}
+          className="xl:col-span-6"
+          flush
+        >
+          <ViewsBreakdownTable
+            rows={(data.viewsByArea ?? []).map((row) => ({
+              ...row,
+              label: row.region && row.region !== row.label ? `${row.label} (${row.region})` : row.label,
+            }))}
+            dimensionLabel="Area"
+            emptyText="No area view data available for live properties."
+            caption="All-time views of live properties by area"
+          />
         </AnalyticsCard>
       </div>
     </div>

@@ -55,7 +55,7 @@ async function proxy(request: Request, context: { params: Promise<{ path: string
   }
 
   const responseHeaders = new Headers();
-  const passThrough = ["content-type", "cache-control", "x-content-type-options"];
+  const passThrough = ["content-type", "content-disposition", "content-length", "cache-control", "x-content-type-options"];
   for (const name of passThrough) {
     const value = upstream.headers.get(name);
     if (value) responseHeaders.set(name, value);

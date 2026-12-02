@@ -17,6 +17,28 @@ const SIZES = {
   icon: "size-9 rounded-lg",
 } as const;
 
+export interface ButtonStyleOptions {
+  variant?: keyof typeof VARIANTS;
+  size?: keyof typeof SIZES;
+  fullWidth?: boolean;
+  className?: string;
+}
+
+export function buttonClassName({
+  variant = "primary",
+  size = "md",
+  fullWidth = false,
+  className,
+}: ButtonStyleOptions = {}) {
+  return cn(
+    "inline-flex shrink-0 items-center justify-center font-semibold transition-colors disabled:cursor-not-allowed",
+    VARIANTS[variant],
+    SIZES[size],
+    fullWidth && "w-full",
+    className,
+  );
+}
+
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: keyof typeof VARIANTS;
   size?: keyof typeof SIZES;
@@ -47,13 +69,7 @@ export function Button({
       type={type}
       disabled={disabled || isLoading}
       aria-busy={isLoading || undefined}
-      className={cn(
-        "inline-flex shrink-0 items-center justify-center font-medium transition-colors disabled:cursor-not-allowed",
-        VARIANTS[variant],
-        SIZES[size],
-        fullWidth && "w-full",
-        className,
-      )}
+      className={buttonClassName({ variant, size, fullWidth, className })}
       {...props}
     >
       {isLoading ? <GlobalLoader variant="inline" tone={variant === "primary" || variant === "danger" ? "current" : "brand"} decorative /> : leftIcon}

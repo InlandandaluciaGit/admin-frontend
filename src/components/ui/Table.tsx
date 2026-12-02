@@ -38,7 +38,7 @@ export function Table<T>({ columns, rows, rowKey, caption, empty, className }: T
                 key={column.id}
                 scope="col"
                 className={cn(
-                  "px-5 py-3 text-xs font-medium tracking-wide whitespace-nowrap text-fg-subtle uppercase",
+                  "px-5 py-3 text-xs font-semibold tracking-wide whitespace-nowrap text-fg-subtle uppercase",
                   ALIGN[column.align ?? "left"],
                   column.hideBelow && HIDE[column.hideBelow],
                 )}

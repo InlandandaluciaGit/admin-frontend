@@ -29,6 +29,13 @@ interface DonutChartProps {
 export function DonutChart({ slices, centerLabel, label, className }: DonutChartProps) {
   const [hovered, setHovered] = useState<string | null>(null);
   const total = slices.reduce((sum, s) => sum + s.value, 0);
+  if (slices.length === 0 || total === 0) {
+    return (
+      <p className={cn("flex flex-1 items-center justify-center py-12 text-center text-sm text-fg-muted", className)}>
+        No {centerLabel.toLowerCase()} recorded in this period.
+      </p>
+    );
+  }
   const active = slices.find((s) => s.id === hovered) ?? null;
 
   const radius = 62;

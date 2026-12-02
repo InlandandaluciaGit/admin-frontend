@@ -219,7 +219,16 @@ function PropertiesContent({ response, refreshing, overview, overviewPending, ov
           definition={definitions.statusDistribution}
           className="xl:col-span-4"
         >
-          <DonutChart slices={statusSlices(data.statusDistribution)} centerLabel="Properties" label="Properties by status" />
+          {(() => {
+            const slices = statusSlices(data.statusDistribution);
+            return slices.length === 0 ? (
+              <p className="flex flex-1 items-center justify-center py-12 text-sm text-fg-muted">
+                No properties recorded yet.
+              </p>
+            ) : (
+              <DonutChart slices={slices} centerLabel="Properties" label="Properties by status" />
+            );
+          })()}
         </AnalyticsCard>
       </div>
 

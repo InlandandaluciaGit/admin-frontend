@@ -92,6 +92,14 @@ function YearlyTable({ yearly }: { yearly: LeadsData["yearly"] }) {
     })),
   ];
 
+  if (yearly.years.length === 0 || rows.length === 0) {
+    return (
+      <p className="px-5 py-10 text-center text-sm text-fg-muted sm:px-6">
+        No routed enquiries recorded yet.
+      </p>
+    );
+  }
+
   return (
     <div>
       <Table columns={columns} rows={rows} rowKey={(row) => row.id} caption="Routed enquiries per year and source" />

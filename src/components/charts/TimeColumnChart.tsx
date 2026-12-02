@@ -28,6 +28,13 @@ export function labelStride(count: number, target = 8): number {
  */
 export function TimeColumnChart({ points, label, valueLabel, height = 200, className }: TimeColumnChartProps) {
   const [active, setActive] = useState<number | null>(null);
+  if (points.length === 0) {
+    return (
+      <p className={cn("flex flex-1 items-center justify-center py-12 text-center text-sm text-fg-muted", className)}>
+        No {valueLabel.toLowerCase()} recorded in this period.
+      </p>
+    );
+  }
   const max = Math.max(0, ...points.map((p) => p.value));
   // Counts are whole numbers: keep integer ticks only (niceTicks can step by 0.5 for small maxima).
   const ticks = niceTicks(Math.max(max, 1)).filter((tick) => Number.isInteger(tick));
